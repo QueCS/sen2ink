@@ -1,0 +1,20 @@
+[logging]
+log_lvl = "DEBUG"                       # String: Log level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+log_dir = "../log"                      # String: Log directory relative to main.py
+log_file = "sen2ink.log"                # String: The name of the log file
+log_max_size = 1                        # Integer: Log file maximum size (in MB)
+log_backup_count = 2                    # Integer: Number of backup log files
+log_to_stdout = true                    # Boolean: true to also output logs to standard output, false not to
+
+[sen66]
+i2c_transceiver_path = "/dev/i2c-1"     # String: Path to the Linux I2C bus device the SEN66 is connected to
+device_address = 0x6B                   # Integer: I2C device address of the SEN66
+crc_width = 8                           # Integer: CRC width in bits (SEN66 uses CRC-8)
+crc_polynomial = 0x31                   # Integer: CRC generator polynomial (0x31, Sensirion standard)
+crc_init = 0xFF                         # Integer: CRC initial value
+crc_final_xor = 0x00                    # Integer: Value XORed into the final CRC (0x00 = no final XOR)
+
+[measurement]
+sequence_duration = 600                 # Int: Whole sequence (warm-up + measurement + in-between sleep) duration (in seconds)
+warm_up_duration = 10                   # Int: Warm-up sequence duration (in seconds, VOC readings are not stable under a 180 seconds warm-up)
+measurement_duration = 10               # Int: Measurement sequence duration (in seconds)
