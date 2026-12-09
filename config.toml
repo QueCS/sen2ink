@@ -1,10 +1,10 @@
 [logging]
-log_lvl = "DEBUG"                       # String: Log level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+log_lvl = "INFO"                        # String: Log level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
 log_dir = "../log"                      # String: Log directory relative to main.py
 log_file = "sen2ink.log"                # String: The name of the log file
 log_max_size = 1                        # Integer: Log file maximum size (in MB)
 log_backup_count = 2                    # Integer: Number of backup log files
-log_to_stdout = true                    # Boolean: true to also output logs to standard output, false not to
+log_to_stdout = false                   # Boolean: true to also output logs to standard output, false not to
 
 [influx]
 host = "http://localhost:8181"          # String: InfluxDB 3 Core HTTP endpoint used for writes and queries
@@ -29,4 +29,3 @@ measurement_duration = 60               # Int: Measurement sequence duration (in
 [dashboard]
 hours = 24                              # Integer: displayed time window in hours
 timezone = "Europe/Paris"               # String: IANA timezone for the time axis
-output_path = "../dashboard.png"        # String: output image path, relative to main.py
