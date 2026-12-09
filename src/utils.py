@@ -40,7 +40,7 @@ def setup_logger(config: dict) -> logging.Logger:
     logger.setLevel(level)
     logger.handlers.clear()
 
-    formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s")
+    formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     file_handler = RotatingFileHandler(
         log_file_path,

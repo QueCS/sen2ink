@@ -45,6 +45,7 @@ def setup_influx(config: dict) -> InfluxDBClient3:
 
 
 def write_measurements(client: InfluxDBClient3, config: dict, data: dict) -> None:
+    logger.info(f"Writing to InfluxDB: {data}...")
     influx_cfg = config.get("influx")
 
     if not influx_cfg:
@@ -61,13 +62,12 @@ def write_measurements(client: InfluxDBClient3, config: dict, data: dict) -> Non
         point.field(field, value)
     point.time(time.time_ns(), WritePrecision.NS)
 
-    logger.debug(f"Writing to InfluxDB: {point}")
     try:
         client.write(record=point)
     except Exception:
         logger.exception("Writing to InfluxDB failed")
         return
-    logger.info("Data written to InfluxDB successfully")
+    logger.debug("Done")
 
 
 def read_measurements(config: dict, time_range: str = "24 hours") -> pd.DataFrame:
@@ -86,8 +86,8 @@ def read_measurements(config: dict, time_range: str = "24 hours") -> pd.DataFram
         "ORDER BY time"
     )
 
-    logger.debug(f"Reading from InfluxDB: {query}")
+    logger.info(f"Reading from InfluxDB: {query}")
     with setup_influx(config) as client:
         df = client.query(query, mode="pandas")
-    logger.info("Data read from InfluxDB successfully")
+    logger.debug("Done")
     return df

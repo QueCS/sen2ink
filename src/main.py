@@ -18,6 +18,8 @@ def main():
     logger = logging.getLogger("main")
     logger.debug(f"Loaded config: {config}")
 
+    logger.info("Sen2Ink up")
+
     measurement_cfg = config.get("measurement")
 
     if not measurement_cfg:
@@ -39,7 +41,6 @@ def main():
                     warm_up_duration=warm_up_duration,
                     measurement_duration=measurement_duration,
                 )
-                logger.info(f"Writing measurements to db: {data}")
                 write_measurements(influx_client, config, data)
 
                 image = render_dashboard(config)
@@ -47,14 +48,14 @@ def main():
 
                 sleep_duration = sequence_duration - (time.monotonic() - sequence_start)
                 if sleep_duration > 0:
-                    logger.info(f"Sleeping {sleep_duration:.0f}s")
+                    logger.info(f"Sleeping for {sleep_duration:.0f}s")
                     time.sleep(sleep_duration)
                 else:
                     logger.warning(
                         "Sequence overran its duration, starting immediately"
                     )
     except KeyboardInterrupt:
-        logger.info("Stopped")
+        logger.info("Sen2Ink down")
 
 
 if __name__ == "__main__":

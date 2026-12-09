@@ -41,6 +41,7 @@ bands = [
 
 
 def build_figure(df: pd.DataFrame, hours: int, timezone: str):
+    logger.info("Building dashboard...")
     figure = plt.figure(
         figsize=(width_px / dpi, height_px / dpi), dpi=dpi, facecolor="white"
     )
@@ -185,10 +186,12 @@ def build_figure(df: pd.DataFrame, hours: int, timezone: str):
         ["Now" if f == 0.0 else f"-{hours * f:g}h" for f in tick_fracs]
     )
 
+    logger.debug("Done")
     return figure
 
 
 def render_dashboard(config: dict) -> Image.Image:
+    logger.info("Rendering dashboard...")
     dashboard_cfg = config.get("dashboard")
 
     if not dashboard_cfg:
@@ -208,11 +211,12 @@ def render_dashboard(config: dict) -> Image.Image:
     image = Image.open(buffer)
     image.load()
 
-    logger.debug("Dashboard rendered in memory")
+    logger.debug("Done")
     return image
 
 
 def show_image(image: Image.Image) -> None:
+    logger.info("Displaying dashboard...")
     display = auto()
     logger.debug(f"Display: {display}")
 
@@ -220,4 +224,4 @@ def show_image(image: Image.Image) -> None:
     display.show()
     image.close()
 
-    logger.info("Displayed dashboard")
+    logger.debug("Done")

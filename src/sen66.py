@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def measurements_cleanup(
-    measurements: dict, fence_factor: float = 3.0, aggregation: str = "mean"
+    measurements: dict, fence_factor: float = 3.0, aggregation: str = "median"
 ) -> dict:
     aggregations = {"median": median, "mean": mean}
     try:
@@ -118,9 +118,12 @@ def warm_up_and_measure(
     voc_values = []
     nox_values = []
     co2_values = []
-
+    logger.info(f"Warming-up ({warm_up_duration}s)...")
     device.start_continuous_measurement()
     time.sleep(warm_up_duration)
+    logger.info(
+        f"Collecting measurements ({measurement_duration} over {measurement_duration}s)..."
+    )
     try:
         for _ in range(measurement_duration):
             iteration_start = time.perf_counter()
@@ -188,6 +191,7 @@ def warm_up_and_measure(
                 continue
     finally:
         device.stop_measurement()
+        logger.debug("Done")
 
     measurements = {
         "temperature_values": temperature_values,
