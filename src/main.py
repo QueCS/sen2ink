@@ -1,8 +1,9 @@
 import logging
 import os
+import time
 from pathlib import Path
 
-from influx import read_measurements, setup_influx, write_measurements
+from influx import setup_influx, write_measurements
 from inky73 import render_dashboard, show_image
 from sen66 import setup_sen66, warm_up_and_measure
 from utils import load_config, setup_logger
@@ -17,20 +18,43 @@ def main():
     logger = logging.getLogger("main")
     logger.debug(f"Loaded config: {config}")
 
+    measurement_cfg = config.get("measurement")
+
+    if not measurement_cfg:
+        raise KeyError("Missing [measurement] section in configuration")
+
+    sequence_duration = float(measurement_cfg["sequence_duration"])
+    warm_up_duration = int(measurement_cfg["warm_up_duration"])
+    measurement_duration = int(measurement_cfg["measurement_duration"])
+
     sen66_device = setup_sen66(config)
-    data = warm_up_and_measure(
-        device=sen66_device, warm_up_duration=10, measurement_duration=10
-    )
-    logger.info(f"Writing measurements: {data}")
 
-    with setup_influx(config) as influx_client:
-        write_measurements(influx_client, config, data)
+    try:
+        with setup_influx(config) as influx_client:
+            while True:
+                sequence_start = time.monotonic()
 
-    stored = read_measurements(config)
-    logger.info(f"Last stored measurement:\n{stored.tail(1)}")
+                data = warm_up_and_measure(
+                    device=sen66_device,
+                    warm_up_duration=warm_up_duration,
+                    measurement_duration=measurement_duration,
+                )
+                logger.info(f"Writing measurements to db: {data}")
+                write_measurements(influx_client, config, data)
 
-    image = render_dashboard(config)
-    show_image(image)
+                image = render_dashboard(config)
+                show_image(image)
+
+                sleep_duration = sequence_duration - (time.monotonic() - sequence_start)
+                if sleep_duration > 0:
+                    logger.info(f"Sleeping {sleep_duration:.0f}s")
+                    time.sleep(sleep_duration)
+                else:
+                    logger.warning(
+                        "Sequence overran its duration, starting immediately"
+                    )
+    except KeyboardInterrupt:
+        logger.info("Stopped")
 
 
 if __name__ == "__main__":

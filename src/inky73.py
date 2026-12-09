@@ -208,7 +208,7 @@ def render_dashboard(config: dict) -> Image.Image:
     image = Image.open(buffer)
     image.load()
 
-    logger.info("Dashboard rendered in memory")
+    logger.debug("Dashboard rendered in memory")
     return image
 
 
@@ -220,4 +220,4 @@ def show_image(image: Image.Image) -> None:
     display.show()
     image.close()
 
-    logger.info("Displayed image")
+    logger.info("Displayed dashboard")

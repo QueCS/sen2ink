@@ -23,8 +23,8 @@ sensor_tag = "sen66"                    # String: Value written to the InfluxDB 
 
 [measurement]
 sequence_duration = 600                 # Int: Whole sequence (warm-up + measurement + in-between sleep) duration (in seconds)
-warm_up_duration = 10                   # Int: Warm-up sequence duration (in seconds, VOC readings are not stable under a 180 seconds warm-up)
-measurement_duration = 10               # Int: Measurement sequence duration (in seconds)
+warm_up_duration = 180                  # Int: Warm-up sequence duration (in seconds, VOC readings are not stable under a 180 seconds warm-up)
+measurement_duration = 60               # Int: Measurement sequence duration (in seconds)
 
 [dashboard]
 hours = 24                              # Integer: displayed time window in hours
