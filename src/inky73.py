@@ -34,7 +34,7 @@ bands = [
         0.0,
         [("temperature", red, "T°C", 2.5), ("humidity", green, "RH%", 2.5)],
     ),
-    ("PM sum", 0.0, [("pm_sum", red, "PM (µg/m³)", 3.2)]),
+    ("PM10", 0.0, [("pm10p0", red, "PM10 (µg/m³)", 3.2)]),
     ("CO2", 0.0, [("co2", green, "CO2 (ppm)", 3.0)]),
     ("Indices", 0.0, [("voc", red, "VOC", 2.5), ("nox", green, "NOx", 2.0)]),
 ]
@@ -64,10 +64,6 @@ def build_figure(df: pd.DataFrame, hours: int, timezone: str):
     t_end = df["time"].max()
     t_start = t_end - pd.Timedelta(hours=hours)
     df = df[df["time"] >= t_start]
-
-    pm_columns = [c for c in ("pm1p0", "pm2p5", "pm4p0", "pm10p0") if c in df.columns]
-    if pm_columns:
-        df["pm_sum"] = df[pm_columns].sum(axis=1, min_count=1)
 
     marker = "o" if len(df) <= 3 else None
 
