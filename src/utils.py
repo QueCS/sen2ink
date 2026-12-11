@@ -7,6 +7,18 @@ logger = logging.getLogger(__name__)
 
 
 def load_config(path: str) -> dict:
+    """Load and parse a TOML configuration file.
+
+    Args:
+        path: Path to the TOML file.
+
+    Returns:
+        The parsed configuration as a dict.
+
+    Raises:
+        FileNotFoundError: If the file does not exist.
+        ValueError: If the file contains invalid TOML.
+    """
     config_path = Path(path)
     if not config_path.is_file():
         raise FileNotFoundError(f"Configuration file not found: {config_path}")
@@ -21,6 +33,24 @@ def load_config(path: str) -> dict:
 
 
 def setup_logger(config: dict) -> logging.Logger:
+    """Configure the root logger from the ``[logging]`` section.
+
+    Clears existing handlers and attaches a rotating file handler (size and
+    backup count from config), plus a stdout handler when ``log_to_stdout``
+    is enabled.
+
+    Args:
+        config: Parsed configuration containing a ``[logging]`` section with
+            ``log_lvl``, ``log_dir``, ``log_file``, ``log_max_size``,
+            ``log_backup_count`` and optional ``log_to_stdout``.
+
+    Returns:
+        The configured root :class:`logging.Logger`.
+
+    Raises:
+        KeyError: If the ``[logging]`` section is missing.
+        ValueError: If ``log_lvl`` is not a valid logging level name.
+    """
     logging_cfg = config.get("logging")
     if not logging_cfg:
         raise KeyError("Missing [logging] section in configuration")

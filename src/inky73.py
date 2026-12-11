@@ -23,6 +23,16 @@ no_decimals = ("voc", "nox", "co2")
 
 
 def value_str(channel: str, value: float) -> str:
+    """Format a channel value for display on the dashboard.
+
+    Args:
+        channel: Channel name; ``voc``, ``nox`` and ``co2`` are shown as
+            integers, everything else with one decimal.
+        value: Numeric value to format.
+
+    Returns:
+        The formatted string (e.g. ``"412"`` or ``"21.5"``).
+    """
     return f"{value:.0f}" if channel in no_decimals else f"{value:.1f}"
 
 
@@ -41,6 +51,23 @@ bands = [
 
 
 def build_figure(df: pd.DataFrame, hours: int, timezone: str):
+    """Build the multi-band dashboard figure.
+
+    Renders one subplot per band (climate, PM10, CO2, indices) with the
+    series defined in ``bands``, annotating the latest value of each channel
+    at the right edge. If the DataFrame is empty, a "no data" placeholder is
+    rendered instead.
+
+    Args:
+        df: Measurements DataFrame as returned by
+            :func:`influx.read_measurements`, with a ``time`` column and one
+            column per channel.
+        hours: Width of the time window to display, in hours.
+        timezone: Target timezone for the x-axis (e.g. ``"Europe/Zurich"``).
+
+    Returns:
+        The matplotlib :class:`~matplotlib.figure.Figure`.
+    """
     logger.info("Building dashboard...")
     figure = plt.figure(
         figsize=(width_px / dpi, height_px / dpi), dpi=dpi, facecolor="white"
@@ -187,6 +214,22 @@ def build_figure(df: pd.DataFrame, hours: int, timezone: str):
 
 
 def render_dashboard(config: dict) -> Image.Image:
+    """Render the dashboard image from recent InfluxDB measurements.
+
+    Reads the last ``hours`` of measurements, builds the figure and encodes
+    it as PNG.
+
+    Args:
+        config: Parsed configuration with ``[dashboard]`` (``hours`` and
+            optional ``timezone``) plus the sections needed by
+            :func:`influx.read_measurements`.
+
+    Returns:
+        The dashboard as a PIL image, sized for the e-ink display.
+
+    Raises:
+        KeyError: If the ``[dashboard]`` section is missing.
+    """
     logger.info("Rendering dashboard...")
     dashboard_cfg = config.get("dashboard")
 
@@ -212,6 +255,11 @@ def render_dashboard(config: dict) -> Image.Image:
 
 
 def show_image(image: Image.Image) -> None:
+    """Push an image to the Inky e-ink display.
+
+    Args:
+        image: The image to display; closed after being shown.
+    """
     logger.info("Displaying dashboard...")
     display = auto()
     logger.debug(f"Display: {display}")

@@ -12,6 +12,27 @@ logger = logging.getLogger(__name__)
 def measurements_cleanup(
     measurements: dict, fence_factor: float = 3.0, aggregation: str = "median"
 ) -> dict:
+    """Remove outlier samples and aggregate the remaining ones per channel.
+
+    Samples are filtered with per-channel IQR fences
+    (``[Q1 - fence_factor * IQR, Q3 + fence_factor * IQR]``); a sample is
+    dropped if any channel falls outside its fence. Surviving samples are
+    aggregated per channel and rounded according to the channel's precision
+    (one decimal for physical quantities, integers for voc/nox/co2).
+
+    Args:
+        measurements: Mapping of ``<channel>_values`` to lists of raw
+            samples, all of equal length.
+        fence_factor: Multiplier of the IQR used to compute the fences.
+        aggregation: Aggregation to apply, either ``"median"`` or ``"mean"``.
+
+    Returns:
+        Mapping of ``<channel>_<aggregation>`` to the rounded aggregate, or
+        to ``None`` for every channel if all samples were removed.
+
+    Raises:
+        ValueError: If ``aggregation`` is not ``"median"`` or ``"mean"``.
+    """
     aggregations = {"median": median, "mean": mean}
     try:
         aggregate = aggregations[aggregation]
@@ -84,6 +105,22 @@ def measurements_cleanup(
 
 
 def setup_sen66(config: dict) -> Sen66Device:
+    """Initialize the SEN66 sensor over I2C.
+
+    Builds the Linux I2C transceiver, connection (with CRC) and channel from
+    the ``[sen66]`` section, then resets the device.
+
+    Args:
+        config: Parsed configuration containing a ``[sen66]`` section with
+            ``i2c_transceiver_path``, ``device_address`` and the CRC
+            parameters.
+
+    Returns:
+        The reset :class:`Sen66Device`, ready for measurements.
+
+    Raises:
+        KeyError: If the ``[sen66]`` section is missing.
+    """
     sen66_cfg = config.get("sen66")
 
     if not sen66_cfg:
@@ -109,6 +146,23 @@ def setup_sen66(config: dict) -> Sen66Device:
 def warm_up_and_measure(
     device: Sen66Device, warm_up_duration: int, measurement_duration: int
 ) -> dict:
+    """Warm up the sensor, then collect and clean one batch of measurements.
+
+    Starts continuous measurement, waits ``warm_up_duration`` seconds, then
+    samples once per second for ``measurement_duration`` seconds. Raw integer
+    readings are scaled to physical units (PM in µg/m³, humidity in %,
+    temperature in °C, VOC/NOx index, CO2 in ppm) and finally cleaned and
+    aggregated via :func:`measurements_cleanup`. Measurement is always stopped
+    afterwards, even on error; individual failed reads are skipped.
+
+    Args:
+        device: Initialized SEN66 device.
+        warm_up_duration: Seconds to let the sensor stabilize before sampling.
+        measurement_duration: Number of one-second samples to collect.
+
+    Returns:
+        Mapping of ``<channel>_<aggregation>`` to the cleaned aggregate values.
+    """
     pm1p0_values = []
     pm2p5_values = []
     pm4p0_values = []

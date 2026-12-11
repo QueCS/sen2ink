@@ -12,6 +12,17 @@ os.chdir(Path(__file__).resolve().parent)
 
 
 def main():
+    """Run the Sen2Ink acquisition loop.
+
+    Loads the configuration, initializes the SEN66 sensor and the InfluxDB
+    client, then repeatedly: measures a batch of air-quality data, writes it
+    to InfluxDB, renders the dashboard and displays it on the e-ink screen,
+    sleeping to keep each sequence within ``sequence_duration`` seconds.
+    Runs until interrupted.
+
+    Raises:
+        KeyError: If the ``[measurement]`` section is missing.
+    """
     config = load_config("../config.toml")
 
     logger = setup_logger(config)

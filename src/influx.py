@@ -9,6 +9,18 @@ logger = logging.getLogger(__name__)
 
 
 def extract_fields(data: dict) -> dict:
+    """Clean raw measurement data for storage.
+
+    Strips the ``_mean``/``_median`` suffixes from each key and drops any
+    field whose value is ``None`` (logged as a warning).
+
+    Args:
+        data: Mapping of raw measurement keys (e.g. ``temperature_mean``) to
+            their values.
+
+    Returns:
+        Mapping of cleaned base keys (e.g. ``temperature``) to non-None values.
+    """
     fields = {}
 
     for key, value in data.items():
@@ -22,6 +34,17 @@ def extract_fields(data: dict) -> dict:
 
 
 def load_sensor_tag(config: dict) -> str:
+    """Read the sensor tag from the configuration.
+
+    Args:
+        config: Parsed configuration containing a ``[sen66]`` section.
+
+    Returns:
+        The ``sensor_tag`` value used to tag InfluxDB points.
+
+    Raises:
+        KeyError: If the ``[sen66]`` section is missing.
+    """
     sen66_cfg = config.get("sen66")
 
     if not sen66_cfg:
@@ -31,6 +54,19 @@ def load_sensor_tag(config: dict) -> str:
 
 
 def setup_influx(config: dict) -> InfluxDBClient3:
+    """Create an InfluxDB client from the configuration.
+
+    Args:
+        config: Parsed configuration containing an ``[influx]`` section with
+            ``host``, ``database`` and optionally ``token``.
+
+    Returns:
+        A connected :class:`InfluxDBClient3` instance, usable as a context
+        manager.
+
+    Raises:
+        KeyError: If the ``[influx]`` section is missing.
+    """
     influx_cfg = config.get("influx")
 
     if not influx_cfg:
@@ -46,6 +82,20 @@ def setup_influx(config: dict) -> InfluxDBClient3:
 
 
 def write_measurements(client: InfluxDBClient3, config: dict, data: dict) -> None:
+    """Write one batch of sensor measurements to InfluxDB.
+
+    Fields are cleaned via :func:`extract_fields`, tagged with the configured
+    sensor tag, timestamped in nanoseconds, and written as a single point.
+    Write failures are logged and swallowed.
+
+    Args:
+        client: Connected InfluxDB client.
+        config: Parsed configuration with ``[influx]`` and ``[sen66]`` sections.
+        data: Raw measurement mapping as returned by the SEN66 cleanup step.
+
+    Raises:
+        KeyError: If the ``[influx]`` section is missing.
+    """
     logger.info(f"Writing to InfluxDB: {data}...")
     influx_cfg = config.get("influx")
 
@@ -72,6 +122,19 @@ def write_measurements(client: InfluxDBClient3, config: dict, data: dict) -> Non
 
 
 def read_measurements(config: dict, time_range: str = "24 hours") -> pd.DataFrame:
+    """Query recent measurements for the configured sensor from InfluxDB.
+
+    Args:
+        config: Parsed configuration with ``[influx]`` and ``[sen66]`` sections.
+        time_range: InfluxQL interval string for the lookback window
+            (e.g. ``"24 hours"``).
+
+    Returns:
+        Query results as a pandas DataFrame ordered by time.
+
+    Raises:
+        KeyError: If the ``[influx]`` section is missing.
+    """
     influx_cfg = config.get("influx")
 
     if not influx_cfg:
