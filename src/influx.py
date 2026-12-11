@@ -1,5 +1,6 @@
 import logging
 import time
+from typing import cast
 
 import pandas as pd
 from influxdb_client_3 import InfluxDBClient3, Point, WritePrecision
@@ -88,6 +89,6 @@ def read_measurements(config: dict, time_range: str = "24 hours") -> pd.DataFram
 
     logger.info(f"Reading from InfluxDB: {query}")
     with setup_influx(config) as client:
-        df = client.query(query, mode="pandas")
+        df = cast(pd.DataFrame, client.query(query, mode="pandas"))
     logger.debug("Done")
     return df
